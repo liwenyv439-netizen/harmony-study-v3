@@ -1,0 +1,16 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; media-src blob:; form-action 'none';base-uri 'none'"><title>个人阅读</title><body><p id=notice>请使用私人入口打开。</p><script>
+(async function(){
+if(window!==window.top)return;
+const value=location.hash.slice(1);history.replaceState(null,'',location.pathname);
+if(!/^[A-Za-z0-9_-]{43}$/.test(value))return;
+const note=document.getElementById('notice');note.textContent='正在打开…';
+try{
+const raw=Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+window.readPart=async(id,file)=>{const r=await fetch(file,{referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store',redirect:'error'});
+if(!r.ok)throw Error('unavailable');let b=new Uint8Array(await r.arrayBuffer());
+return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(id)},key,b.slice(12))};
+const page=new TextDecoder().decode(await window.readPart('index','start.bin'));
+document.open();document.write(page);document.close();
+}catch{note.textContent='无法打开，请检查网络或私人入口。'}
+})()</script></body></html>
