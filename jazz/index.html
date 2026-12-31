@@ -4,10 +4,16 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#ebece7;color:#173532;font:15px system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,footer,nav,section{display:flex;align-items:center;gap:8px}header,footer{background:#103f3b;color:white;padding:10px max(12px,calc((100% - 980px)/2));flex-wrap:wrap}strong{font:600 21px Songti SC,serif;letter-spacing:2px;margin-right:auto}button,select,input{touch-action:manipulation;font:inherit;border:0;border-radius:7px;background:#ffffff19;padding:8px 11px;color:inherit;cursor:pointer;min-height:38px}button:hover,button.on{background:#edbf7a;color:#143532}input{width:58px;text-align:center;background:white;color:#173532}select{background:#27615b}nav{flex-wrap:wrap;justify-content:center;padding:6px;font-size:14px}nav button,dialog button{background:white}main{overflow:auto;flex:1;padding:4px 0 22px}article{width:min(100%,880px);position:relative;margin:auto;box-shadow:0 2px 14px #00282318;background:white}img{width:100%;display:block}article button{position:absolute;min-height:0;padding:0;border:1px solid #13867766;background:#218c7010;border-radius:4px}article button:before{content:'▶';position:absolute;left:-22px;top:50%;transform:translateY(-50%);color:#11796a;font:13px system-ui}article button.on:before{content:'■'}article button:hover,article button.on{background:#ffbd4333;border-color:#c87b05}footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}section{flex:1;min-width:220px;overflow:hidden}#info{flex:1;min-width:0}#now{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}small{display:block;color:#afd5cd;margin-bottom:3px;font-size:12px}dialog{width:min(430px,94vw);border:0;background:#f4f4ee;color:inherit;border-radius:12px;padding:0 16px 16px}dialog::backdrop{background:#02272377}dialog button{display:block;width:100%;text-align:left;margin:3px 0}dialog b{display:block;padding:16px 0 7px}aside{position:sticky;top:0;background:#f4f4ee;display:flex;gap:6px;padding:10px 0}aside button{width:auto}#progress{height:3px;background:#cb8742;width:0}#label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:48vw}
 @media(max-width:620px){header,footer{gap:5px;padding:7px 9px}strong{font-size:17px;letter-spacing:0}button,select,input{font-size:14px;padding:7px 9px}nav{gap:4px;font-size:12px}section{min-width:100%}footer{justify-content:center;padding-bottom:max(7px,env(safe-area-inset-bottom))}#label{max-width:36vw}article button:before{left:-16px;font-size:11px}}
-article button:before{left:1px;top:2px;transform:none;font-size:9px;pointer-events:none}article button{background:#218c7010}#status{color:#f7d293}article button.on{box-shadow:0 0 0 2px #ba761c inset} @media(max-height:500px){header,footer,nav{padding:3px 6px;gap:4px}button,input,select{min-height:30px;padding:3px 6px}#info{font-size:12px}section{min-width:190px}small{font-size:10px}strong{font-size:16px}#label{max-width:34vw}}</style>
+article button:before{left:1px;top:2px;transform:none;font-size:9px;pointer-events:none}article button{background:#218c7010}#status{color:#f7d293}article button.on{box-shadow:0 0 0 2px #ba761c inset} @media(max-height:500px){header,footer,nav{padding:3px 6px;gap:4px}button,input,select{min-height:30px;padding:3px 6px}#info{font-size:12px}section{min-width:190px}small{font-size:10px}strong{font-size:16px}#label{max-width:34vw}}main{position:relative;overscroll-behavior-x:contain}
+main.fit{touch-action:pan-y pinch-zoom}
+#page{-webkit-user-drag:none;user-select:none}
+#paper[inert]{visibility:hidden}
+#loadPage{position:absolute;top:25%;left:50%;transform:translateX(-50%);background:#173532;color:white;white-space:nowrap;padding:14px}
+#prev,#next{min-width:44px;min-height:44px;font-size:22px;padding:0}
+</style>
 <header><strong>爵士和声随听</strong><button id="toc">目录</button><button id="list">可听页</button><button id="zoom">放大</button></header>
 <nav><button id="prev">‹</button><input id="pg" inputmode="numeric" aria-label="合订页"> / 266 <button id="next">›</button><span id="label"></span><button id="related" hidden>对照 ↗</button></nav>
-<main id="scroll"><article id="paper"><img id="page" alt="原书页面"></article></main>
+<main id="scroll" class="fit"><button id="loadPage" hidden></button><article id="paper"><img id="page" alt="原书页面"></article></main>
 <div id="progress"></div>
 <footer><section><button id="play">▶</button><div id="info"><small>CFX 近距干声　·　V4 公开版　<span id="status"></span></small><span id="now"></span></div><button id="stop">停止</button></section><button id="back">上条</button><button id="forward">下条</button><select id="speed" aria-label="播放速度"><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option></select><button id="repeat">循环</button></footer>
 <dialog id="menu"><aside><button id="close">关闭</button><button id="up">上册</button><button id="down">下册</button></aside><div id="items"></div></dialog>
@@ -26,19 +32,68 @@ if(a.getAttribute('src')!==src){a.src=src;a.load()}
 a.muted=false;a.volume=1;a.playbackRate=parseFloat($('speed').value);await a.play();
 if(job===runId)showStatus('播放中'+(flags[t[4]]?' · 记谱存疑':''))
 }catch(e){if(job===runId){stop();$('now').textContent='播放失败 · 再点重试 '+t[4]}}}
-function go(n){if(!Number.isInteger(n)||n<1||n>266){$('pg').value=P;return}stop();P=n;X=null;active=null;$('menu').close();$('pg').value=n;$('page').src='pages/'+n+'.jpg';$('scroll').scrollTo(0,0);$('paper').querySelectorAll('button').forEach(x=>x.remove());
+// swipe-reader-v5
+const pane=$('scroll'),paper=$('paper'),msg=$('loadPage'),cache=new Map();
+let seq=0,target=0,gesture;
+function imageFor(n,priority){
+ let img=cache.get(n);
+ if(!img){
+  img=new Image();img.alt='原书页面';img.style.aspectRatio='595.2 / 842';
+  img.fetchPriority=priority;img.src='pages/'+n+'.jpg';cache.set(n,img);
+ }else if(priority==='high')img.fetchPriority='high';
+ return img
+}
+function turn(d){go((target||P||1)+d)}
+async function go(n,after){
+ if(!Number.isInteger(n)||n<1||n>266){$('pg').value=target||P;return}
+ const job=++seq;target=n;stop();X=null;active=null;$('menu').close();
+ $('pg').value=n;$('scroll').scrollTo(0,0);paper.inert=true;
+ $('label').textContent='';$('related').hidden=true;$('play').disabled=true;
+ $('now').textContent='正在打开第 '+n+' 页';msg.hidden=true;
+ for(const key of cache.keys())if(Math.abs(key-n)>2)cache.delete(key);
+ const img=imageFor(n,'high');
+ msg.disabled=true;msg.textContent='正在加载第 '+n+' 页…';
+ let timer=setTimeout(()=>{if(job===seq)msg.hidden=false},180),deadline;
+ try{
+ await Promise.race([img.decode(),new Promise((_,fail)=>{deadline=setTimeout(fail,12000)})])
+ }catch{
+ if(job!==seq)return;
+ cache.delete(n);msg.hidden=false;msg.disabled=false;msg.textContent='第 '+n+' 页加载失败 · 点击重试';
+ msg.onclick=()=>go(n,after);$('now').textContent='请重试或翻页';return
+ }finally{clearTimeout(timer);clearTimeout(deadline)}
+ if(job!==seq)return;
+ P=n;msg.hidden=true;img.id='page';paper.replaceChildren(img);paper.inert=false;
+ if(wide)pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2;
+ for(const k of [n+1,n-1])if(k>=1&&k<=266)imageFor(k,'low');
 $('related').hidden=!links[n];
-$('related').onclick=()=>{go(links[n][0]);let t=T.find(t=>t[4]===links[n][1]);start(t);active.scrollIntoView({block:'center',inline:'nearest'})};
+$('related').onclick=()=>{go(links[n][0],()=>playAt(T.find(t=>t[4]===links[n][1])))};
 let rows=T.filter(t=>t[0]==n);$('now').textContent=rows.length?'点绿色谱区试听 · '+rows.length+' 条':'本页无独立录音';$('play').disabled=!rows.length;
 $('label').textContent=(n<120?'上册 '+n:'下册 '+(n-119))+' · '+(toc.filter(([s,p])=>p<=n&&s.startsWith('第')&&(p<120)==(n<120)).at(-1)?.[0].split(' ').slice(1).join('')||'封面与目录');
 for(let t of rows){let b=document.createElement('button');b.id=t[4];b.title=t[3]+' · '+t[4]+(flags[t[4]]?' · '+flags[t[4]]:'');b.setAttribute('aria-label',t[3]);b.style.cssText='left:'+t[5]+'%;width:'+t[6]+'%;top:'+t[1]/8.42+'%;height:'+(t[2]-t[1])/8.42+'%';b.onclick=()=>start(t);$('paper').append(b)}
-try{localStorage.setItem('jazz.public.v4.p',P)}catch{}}
-function skip(d){let t=(d>0?T:T.slice().reverse()).find(t=>d*(t[0]-P)>0||t[0]==P&&(!X||d*(T.indexOf(t)-T.indexOf(X))>0));if(t){if(P!=t[0])go(t[0]);start(t);active.scrollIntoView({block:'center',inline:'nearest'})}}
+try{localStorage.setItem('jazz.public.v4.p',P)}catch{};after?.()}
+function playAt(t){if(t){start(t);active?.scrollIntoView({block:'center',inline:'nearest'})}}
+pane.addEventListener('touchstart',e=>{
+ gesture=null;if(wide||e.touches.length!==1||window.visualViewport?.scale>1.02)return;
+ const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,id:t.identifier}
+},{passive:true});
+pane.addEventListener('touchmove',e=>{
+ if(!gesture)return;
+ const t=e.touches[0],dy=Math.abs(t.clientY-gesture.y);
+ if(e.touches.length!==1||(dy>12&&dy>Math.abs(t.clientX-gesture.x)))gesture=null
+},{passive:true});
+pane.addEventListener('touchcancel',()=>gesture=null);
+pane.addEventListener('touchend',e=>{
+ const g=gesture;gesture=null;if(!g||wide||e.touches.length||window.visualViewport?.scale>1.02)return;
+ const t=e.changedTouches[0],dx=t.clientX-g.x;
+ if(g.id!==t.identifier||Math.abs(dx)<Math.min(75,Math.max(40,pane.clientWidth*.1))||Math.abs(dx)<1.6*Math.abs(t.clientY-g.y))return;
+ if(e.cancelable)e.preventDefault();turn(dx<0?1:-1)
+},{passive:false});
+function skip(d){let t=(d>0?T:T.slice().reverse()).find(t=>d*(t[0]-P)>0||t[0]==P&&(!X||d*(T.indexOf(t)-T.indexOf(X))>0));if(t){if(P!=t[0]||paper.inert)go(t[0],()=>playAt(t));else playAt(t)}}
 function menu(only){let v=$('items');v.replaceChildren();for(let i of [1,120]){let h=document.createElement('b');h.id='vol'+i;h.textContent=i==1?'上册':'下册';v.append(h);
 let data=only?[...new Set(T.map(t=>t[0]))].map(n=>[T.find(t=>t[0]==n)[3]+' 等 · '+T.filter(t=>t[0]==n).length+' 条',n]):[['封面',i],['原书目录',i+1],...toc];
 for(let [s,n] of data){if((n<120)!=(i==1))continue;let b=document.createElement('button');b.textContent=n+'　'+s;if(s.startsWith('第'))b.style.fontWeight='bold';b.onclick=()=>go(n);v.append(b)}}
 $('menu').showModal();$('menu').scrollTop=0}
-set('toc',()=>menu(false));set('list',()=>menu(true));set('up',()=>$('menu').scrollTop=0);set('down',()=>$('menu').scrollTop=$('vol120').offsetTop-60);set('close',()=>$('menu').close());set('prev',()=>go(P-1));set('next',()=>go(P+1));set('back',()=>skip(-1));set('forward',()=>skip(1));set('stop',stop);set('play',()=>start(X||T.find(t=>t[0]==P)));set('repeat',()=>{$('repeat').classList.toggle('on',a.loop=!a.loop)});$('speed').onchange=e=>a.playbackRate=parseFloat(e.target.value);
-set('zoom',()=>{wide=!wide;$('paper').style.width=wide?'min(155%,1320px)':'';$('scroll').scrollLeft=($('scroll').scrollWidth-$('scroll').clientWidth)/2;$('zoom').textContent=wide?'还原':'放大'});
+set('toc',()=>menu(false));set('list',()=>menu(true));set('up',()=>$('menu').scrollTop=0);set('down',()=>$('menu').scrollTop=$('vol120').offsetTop-60);set('close',()=>$('menu').close());set('prev',()=>turn(-1));set('next',()=>turn(1));set('back',()=>skip(-1));set('forward',()=>skip(1));set('stop',stop);set('play',()=>start(X||T.find(t=>t[0]==P)));set('repeat',()=>{$('repeat').classList.toggle('on',a.loop=!a.loop)});$('speed').onchange=e=>a.playbackRate=parseFloat(e.target.value);
+set('zoom',()=>{wide=!wide;pane.classList.toggle('fit',!wide);$('paper').style.width=wide?'min(155%,1320px)':'';$('scroll').scrollLeft=($('scroll').scrollWidth-$('scroll').clientWidth)/2;$('zoom').textContent=wide?'还原':'放大'});
 $('pg').onchange=e=>go(+e.target.value);$('pg').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};a.onended=()=>{if(a.ended)stop()};a.ontimeupdate=()=>{$('progress').style.width=(100*a.currentTime/a.duration||0)+'%';if(!a.paused&&a.currentTime>0)showStatus(a.currentTime.toFixed(1)+' / '+a.duration.toFixed(1)+' s'+(flags[X?.[4]]?' · 记谱存疑':''))};let initial=1;try{initial=+localStorage.getItem('jazz.public.v4.p')||1}catch{}go(initial)
 </script></html>
